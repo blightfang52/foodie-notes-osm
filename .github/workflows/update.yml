@@ -1,0 +1,52 @@
+# On the 2nd of each month: cut every US state's food and drink places from Geofabrik's latest
+# OpenStreetMap extracts, check the files and publish them. See tools/update.ps1.
+# A failed run publishes nothing and GitHub emails the repo owner.
+name: Update from OpenStreetMap
+
+on:
+  schedule:
+    - cron: '0 6 2 * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Cut and check only, publish nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-from-osm
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install DuckDB and sqlite3
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q sqlite3
+          curl -fsSL -o "$RUNNER_TEMP/duckdb.tar.gz" \
+            https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-cli-linux-amd64.tar.gz
+          mkdir -p "$RUNNER_TEMP/duckdb-cli"
+          tar -xzf "$RUNNER_TEMP/duckdb.tar.gz" -C "$RUNNER_TEMP/duckdb-cli"
+          find "$RUNNER_TEMP/duckdb-cli" -type f -name duckdb -exec install -m 755 {} "$RUNNER_TEMP/duckdb" \;
+          "$RUNNER_TEMP/duckdb" --version
+          "$RUNNER_TEMP/duckdb" -c "INSTALL spatial; INSTALL sqlite;"
+
+      - name: Cut, check and publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          $opts = @{ DuckDb = "$env:RUNNER_TEMP/duckdb"; Sqlite = 'sqlite3' }
+          if ($env:DRY_RUN -eq 'true') { $opts.DryRun = $true }
+          ./tools/update.ps1 @opts

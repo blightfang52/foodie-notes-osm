@@ -1,0 +1,47 @@
+# Foodie Notes OpenStreetMap data
+
+Restaurant and food-and-drink places for the Foodie Notes Android app, cut from
+[OpenStreetMap](https://www.openstreetmap.org) through [Geofabrik](https://download.geofabrik.de)'s
+US state extracts. The app downloads the states it needs and uses them on the phone to check the
+places it shows from Overture's data (a place OpenStreetMap also has is likelier to be there).
+
+**Only OpenStreetMap data is published here.** Overture's places are in a separate repo,
+foodie-notes-data, and nothing else is added or joined.
+
+## What's in it
+
+- `manifest.json`: the current release and one entry per state file (name, size, SHA-256, box).
+- State files are attached to [Releases](../../releases), one release a month: `<state>.sqlite.gz`,
+  a gzipped SQLite database.
+- Each state file has one `places` table: OpenStreetMap's ID (`n` for a point, `w` for a building
+  outline, then its number), name, latitude, longitude (an outline's is the average of its
+  corners), kind (`amenity` or `shop` value), `cuisine` and `opening_hours`.
+- Kept: named places tagged `amenity` = restaurant, cafe, fast_food, bar, pub, ice_cream,
+  food_court or biergarten, or `shop` = bakery, pastry, confectionery, tea, coffee, deli or
+  chocolate.
+
+## Updates
+
+A [monthly job](.github/workflows/update.yml) runs on the 2nd of each month. It cuts every state
+from Geofabrik's latest extracts with [tools/update.ps1](tools/update.ps1) and checks the result:
+
+- no state is missing;
+- each state's place count is within 20–25% of the last release;
+- every checksum matches.
+
+If every check passes, it publishes the files as a new release, then updates `manifest.json`. If a
+check fails, it publishes nothing and the last release stays live.
+
+To cut by hand, use [tools/cut-states.ps1](tools/cut-states.ps1). It needs the DuckDB CLI (with
+its spatial and sqlite extensions) and sqlite3.
+
+## Licence and credit
+
+Data © OpenStreetMap contributors, available under the
+[Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/); see
+https://www.openstreetmap.org/copyright. These files are a derived database and are published under
+the same licence. Changes made: only US food and drink places with a name are kept, only some tags
+are kept, building outlines become one position, and the data is converted to SQLite files, one per
+state.
+
+The data is provided as is, without warranty; it is known to contain closed places and errors.
