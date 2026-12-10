@@ -1,7 +1,721 @@
 {
-    "format":  1,
-    "release":  "",
-    "states":  [
-
-               ]
+  "format": 1,
+  "release": "2026-12-10",
+  "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-10/",
+  "states": [
+    {
+      "state": "AK",
+      "file": "AK.sqlite.gz",
+      "places": 1484,
+      "size": 79396,
+      "unpacked": 159744,
+      "sha256": "422349890dca2389c999ad389524534fb58e98de3b585b559144aaaba2601317",
+      "box": [
+        51.82,
+        -176.689,
+        71.349,
+        -129.945
+      ]
+    },
+    {
+      "state": "AL",
+      "file": "AL.sqlite.gz",
+      "places": 6040,
+      "size": 302146,
+      "unpacked": 622592,
+      "sha256": "f9aa9788c1064d9f1f204cf1786823ba7753b68620443685a475946302c6543b",
+      "box": [
+        30.195,
+        -88.385,
+        35.036,
+        -84.951
+      ]
+    },
+    {
+      "state": "AR",
+      "file": "AR.sqlite.gz",
+      "places": 3516,
+      "size": 178153,
+      "unpacked": 368640,
+      "sha256": "96b5c3e8d9dfbf8b393f2d33b9452c1b3b41e37cf147c29b09bcecbede424f2b",
+      "box": [
+        33.081,
+        -94.606,
+        36.549,
+        -89.82
+      ]
+    },
+    {
+      "state": "AZ",
+      "file": "AZ.sqlite.gz",
+      "places": 11232,
+      "size": 564308,
+      "unpacked": 1097728,
+      "sha256": "89292c4946ebd16462891be144c532ac93a54989a55e96e378d8d70a1e5f455f",
+      "box": [
+        31.282,
+        -114.834,
+        37.041,
+        -109.011
+      ]
+    },
+    {
+      "state": "CA",
+      "file": "CA.sqlite.gz",
+      "places": 64001,
+      "size": 3335817,
+      "unpacked": 6344704,
+      "sha256": "1d1eb1225a63ee496f68eef382f547a55527647e56d2d262cab977d106070471",
+      "box": [
+        32.5,
+        -124.237,
+        41.803,
+        -114.567
+      ]
+    },
+    {
+      "state": "CO",
+      "file": "CO.sqlite.gz",
+      "places": 12557,
+      "size": 657284,
+      "unpacked": 1277952,
+      "sha256": "1a13a5e489ba77a78bf5748757b48bb1eb27fba7ba43a42528f19604df73128c",
+      "box": [
+        37.067,
+        -108.795,
+        40.783,
+        -102.2
+      ]
+    },
+    {
+      "state": "CT",
+      "file": "CT.sqlite.gz",
+      "places": 5134,
+      "size": 265596,
+      "unpacked": 520192,
+      "sha256": "0bd1f0dcbfb63bd52cca187f70b4d54221b0a122c6cc7fb93078dee2484a4782",
+      "box": [
+        40.955,
+        -73.722,
+        42.083,
+        -71.78
+      ]
+    },
+    {
+      "state": "DC",
+      "file": "DC.sqlite.gz",
+      "places": 2466,
+      "size": 138611,
+      "unpacked": 294912,
+      "sha256": "ea2714749944881070f57c180b96b9ba54906be915c0b1ffbaa77efd945bde08",
+      "box": [
+        38.777,
+        -77.156,
+        39.036,
+        -76.878
+      ]
+    },
+    {
+      "state": "DE",
+      "file": "DE.sqlite.gz",
+      "places": 1520,
+      "size": 81724,
+      "unpacked": 180224,
+      "sha256": "fa61b8f0d22f1442a54a6e9451df212b9315fb22bc0aa5efec2dbbf379e2faf9",
+      "box": [
+        38.401,
+        -75.83,
+        39.884,
+        -75.002
+      ]
+    },
+    {
+      "state": "FL",
+      "file": "FL.sqlite.gz",
+      "places": 25463,
+      "size": 1313081,
+      "unpacked": 2551808,
+      "sha256": "b2c995040f3e1164c0b5f3c6421956972e18a4b7b5a1058280f2b01ffaa338fa",
+      "box": [
+        24.499,
+        -87.471,
+        30.842,
+        -79.986
+      ]
+    },
+    {
+      "state": "GA",
+      "file": "GA.sqlite.gz",
+      "places": 13825,
+      "size": 705022,
+      "unpacked": 1425408,
+      "sha256": "e7c97ba5367924238e47c8a4d26767d60c69d7fd818cdc358b839376e4094429",
+      "box": [
+        30.63,
+        -85.563,
+        35.038,
+        -80.794
+      ]
+    },
+    {
+      "state": "HI",
+      "file": "HI.sqlite.gz",
+      "places": 3233,
+      "size": 171234,
+      "unpacked": 335872,
+      "sha256": "700d01a29beb1b70d6fb9a7269b085db3f3cf9d4964520df59472a7bac11fb02",
+      "box": [
+        19.005,
+        -159.823,
+        22.273,
+        -154.896
+      ]
+    },
+    {
+      "state": "IA",
+      "file": "IA.sqlite.gz",
+      "places": 4747,
+      "size": 240890,
+      "unpacked": 471040,
+      "sha256": "4bf6fc8b0b18fd8f4abaefe7da2cf7ef42d2e42d6ead16844485e0fad9872892",
+      "box": [
+        40.348,
+        -96.532,
+        43.524,
+        -90.126
+      ]
+    },
+    {
+      "state": "ID",
+      "file": "ID.sqlite.gz",
+      "places": 3031,
+      "size": 155439,
+      "unpacked": 311296,
+      "sha256": "b99d13b203703a6ba7a21422e06a92084001e33a2c7e9b02fbe3b545a7e63c00",
+      "box": [
+        42.01,
+        -117.089,
+        48.748,
+        -111.061
+      ]
+    },
+    {
+      "state": "IL",
+      "file": "IL.sqlite.gz",
+      "places": 20205,
+      "size": 1039806,
+      "unpacked": 2011136,
+      "sha256": "c16a8073e78a7952e4a9baba866bb5c5cc98af67fca4bff54b06aaf33b7a1013",
+      "box": [
+        37.1,
+        -91.458,
+        42.546,
+        -87.476
+      ]
+    },
+    {
+      "state": "IN",
+      "file": "IN.sqlite.gz",
+      "places": 8442,
+      "size": 427109,
+      "unpacked": 839680,
+      "sha256": "e435ea7a0c2a707f61f6ee376eb5a5e48320f229fc68e263be2258d8fcae5c6c",
+      "box": [
+        37.88,
+        -87.984,
+        41.803,
+        -84.765
+      ]
+    },
+    {
+      "state": "KS",
+      "file": "KS.sqlite.gz",
+      "places": 4131,
+      "size": 211188,
+      "unpacked": 430080,
+      "sha256": "a1d2437de04579f292e02738e70179e365a64c5aacdf3efda8a742dbe3c0faa6",
+      "box": [
+        36.948,
+        -101.858,
+        39.948,
+        -94.557
+      ]
+    },
+    {
+      "state": "KY",
+      "file": "KY.sqlite.gz",
+      "places": 5688,
+      "size": 283802,
+      "unpacked": 573440,
+      "sha256": "7c8af645952249856b0f410a50fe88ab938283f680ee07c9f8f689db0ca8146b",
+      "box": [
+        36.454,
+        -89.301,
+        39.164,
+        -82.221
+      ]
+    },
+    {
+      "state": "LA",
+      "file": "LA.sqlite.gz",
+      "places": 5151,
+      "size": 260964,
+      "unpacked": 528384,
+      "sha256": "8635464bec8ea013501cb737aca6acdeab12d1a1dee838b3e0b221c615bec078",
+      "box": [
+        29.21,
+        -94.035,
+        33.044,
+        -89.623
+      ]
+    },
+    {
+      "state": "MA",
+      "file": "MA.sqlite.gz",
+      "places": 10770,
+      "size": 568044,
+      "unpacked": 1101824,
+      "sha256": "750bffede56a97469fbcc43020f175490d6d49e27f1746a584d81b7c017ef285",
+      "box": [
+        41.222,
+        -73.417,
+        42.914,
+        -69.907
+      ]
+    },
+    {
+      "state": "MD",
+      "file": "MD.sqlite.gz",
+      "places": 9762,
+      "size": 508333,
+      "unpacked": 1011712,
+      "sha256": "e04f301d6bd7ce078c3af32a3028517b86b5b34ebfb60789e4838c1017ea6bef",
+      "box": [
+        37.929,
+        -79.459,
+        39.761,
+        -75.002
+      ]
+    },
+    {
+      "state": "ME",
+      "file": "ME.sqlite.gz",
+      "places": 2470,
+      "size": 132361,
+      "unpacked": 262144,
+      "sha256": "642408eb8a2e08291328193b3e67de86a0d81181bd7e6717f32f41f817945808",
+      "box": [
+        43.032,
+        -71.031,
+        47.487,
+        -66.933
+      ]
+    },
+    {
+      "state": "MI",
+      "file": "MI.sqlite.gz",
+      "places": 14787,
+      "size": 757244,
+      "unpacked": 1466368,
+      "sha256": "23ced02246e9a6514098d215c6ec13f66c01a753b7225d7151a287fb46122afd",
+      "box": [
+        41.675,
+        -90.218,
+        47.518,
+        -82.374
+      ]
+    },
+    {
+      "state": "MN",
+      "file": "MN.sqlite.gz",
+      "places": 8202,
+      "size": 429170,
+      "unpacked": 843776,
+      "sha256": "ae89fcd3ee75f5cbd20cbd141a55280946f89811606a901dc302a788d1183bc8",
+      "box": [
+        43.505,
+        -97.082,
+        48.963,
+        -90.278
+      ]
+    },
+    {
+      "state": "MO",
+      "file": "MO.sqlite.gz",
+      "places": 8134,
+      "size": 412152,
+      "unpacked": 806912,
+      "sha256": "05b37288696f030ee9df69e56e89b12a96057f7f12941fb071a82a7948330ada",
+      "box": [
+        36.039,
+        -95.444,
+        40.515,
+        -89.336
+      ]
+    },
+    {
+      "state": "MS",
+      "file": "MS.sqlite.gz",
+      "places": 2656,
+      "size": 131980,
+      "unpacked": 278528,
+      "sha256": "5ab1f54ea9f7218bf8e94d8fe41f200f5f0a9a8a104c22e557573ec91cc91423",
+      "box": [
+        30.252,
+        -91.458,
+        35.045,
+        -88.141
+      ]
+    },
+    {
+      "state": "MT",
+      "file": "MT.sqlite.gz",
+      "places": 2557,
+      "size": 129982,
+      "unpacked": 253952,
+      "sha256": "57305812f4fd4019dd16cad47bcadb4f0470f2a0a1f5069dedb042e8dc50ee39",
+      "box": [
+        44.607,
+        -115.943,
+        48.921,
+        -104.099
+      ]
+    },
+    {
+      "state": "NC",
+      "file": "NC.sqlite.gz",
+      "places": 16144,
+      "size": 838236,
+      "unpacked": 1630208,
+      "sha256": "68c9fc40676f5e4248c8a32e3124bd42e64a5e94eb7d68ac588193236e336f36",
+      "box": [
+        33.826,
+        -84.092,
+        36.584,
+        -75.418
+      ]
+    },
+    {
+      "state": "ND",
+      "file": "ND.sqlite.gz",
+      "places": 954,
+      "size": 48738,
+      "unpacked": 110592,
+      "sha256": "bb5be59a1a505d67a8f75b5201daae38f5560094a9a31b7cee507c9d1749f904",
+      "box": [
+        45.92,
+        -104.08,
+        49.053,
+        -96.554
+      ]
+    },
+    {
+      "state": "NE",
+      "file": "NE.sqlite.gz",
+      "places": 2955,
+      "size": 152053,
+      "unpacked": 311296,
+      "sha256": "d369cd19cf8e0645e4eefa9c169fd5e90a2e952e33dc1dd9a7fa155530955fb4",
+      "box": [
+        39.969,
+        -103.933,
+        42.959,
+        -95.552
+      ]
+    },
+    {
+      "state": "NH",
+      "file": "NH.sqlite.gz",
+      "places": 2982,
+      "size": 160204,
+      "unpacked": 319488,
+      "sha256": "ee804d73875384f02e958074847fac24063277fa9df9d637fa7569a0370d99c6",
+      "box": [
+        42.65,
+        -72.57,
+        45.133,
+        -70.679
+      ]
+    },
+    {
+      "state": "NJ",
+      "file": "NJ.sqlite.gz",
+      "places": 12349,
+      "size": 631258,
+      "unpacked": 1208320,
+      "sha256": "a258c7f5bdf0758a40d543370af437a2f3ea086c84f4475995094d1dca32c05c",
+      "box": [
+        38.88,
+        -75.565,
+        41.33,
+        -73.896
+      ]
+    },
+    {
+      "state": "NM",
+      "file": "NM.sqlite.gz",
+      "places": 3732,
+      "size": 193221,
+      "unpacked": 380928,
+      "sha256": "418dd83eac59f2387ea9fb72ee26f5bfbf6bc673feb3c8109ed7c8bbc2dfb492",
+      "box": [
+        31.753,
+        -109.093,
+        36.984,
+        -102.992
+      ]
+    },
+    {
+      "state": "NV",
+      "file": "NV.sqlite.gz",
+      "places": 5108,
+      "size": 257570,
+      "unpacked": 503808,
+      "sha256": "cc3c4d14d35791576c0b923a62d2843961733c19bd8310e062a3cc60b9e1c75b",
+      "box": [
+        35.081,
+        -120.034,
+        42.035,
+        -114.0
+      ]
+    },
+    {
+      "state": "NY",
+      "file": "NY.sqlite.gz",
+      "places": 34669,
+      "size": 1843742,
+      "unpacked": 3530752,
+      "sha256": "a48e4b01a8630c9a55aa91b5b305aa85706c07777f9fb1a00e1fe0ca54944e03",
+      "box": [
+        40.467,
+        -79.628,
+        45.02,
+        -71.892
+      ]
+    },
+    {
+      "state": "OH",
+      "file": "OH.sqlite.gz",
+      "places": 18248,
+      "size": 920397,
+      "unpacked": 1785856,
+      "sha256": "7b653341daa3362c3db9b0671ac939c49a7a8bce106fbece34a7ce89d7bdef90",
+      "box": [
+        38.369,
+        -84.853,
+        41.994,
+        -80.503
+      ]
+    },
+    {
+      "state": "OK",
+      "file": "OK.sqlite.gz",
+      "places": 5021,
+      "size": 253448,
+      "unpacked": 507904,
+      "sha256": "09b57f458622354d1489c09d46b2475222455d7d6a8be3df6a0a544206287055",
+      "box": [
+        33.708,
+        -101.825,
+        37.048,
+        -94.439
+      ]
+    },
+    {
+      "state": "OR",
+      "file": "OR.sqlite.gz",
+      "places": 11263,
+      "size": 597204,
+      "unpacked": 1142784,
+      "sha256": "45cb1991825ff1cb0713512e7faf1c2c04bbc6220b6366c233161acbd649f1d9",
+      "box": [
+        41.974,
+        -124.476,
+        46.243,
+        -116.89
+      ]
+    },
+    {
+      "state": "PA",
+      "file": "PA.sqlite.gz",
+      "places": 19442,
+      "size": 1028824,
+      "unpacked": 1982464,
+      "sha256": "00394309861c4141f3be5dd03df8ef9d9fa1c84d3e724da3dd4de462e9301958",
+      "box": [
+        39.684,
+        -80.555,
+        42.265,
+        -74.671
+      ]
+    },
+    {
+      "state": "RI",
+      "file": "RI.sqlite.gz",
+      "places": 1519,
+      "size": 80638,
+      "unpacked": 167936,
+      "sha256": "0ac342e7d6e8e186b1a1666c4d01f7ce169c27b8e32372fe218451362e0ef605",
+      "box": [
+        41.122,
+        -71.883,
+        42.066,
+        -71.083
+      ]
+    },
+    {
+      "state": "SC",
+      "file": "SC.sqlite.gz",
+      "places": 9009,
+      "size": 450358,
+      "unpacked": 880640,
+      "sha256": "f7164ba387b6a62bbb641fcdb175699f35d5de16a083dde43fd039dd16b8b7d6",
+      "box": [
+        32.066,
+        -83.161,
+        35.23,
+        -78.556
+      ]
+    },
+    {
+      "state": "SD",
+      "file": "SD.sqlite.gz",
+      "places": 1516,
+      "size": 79719,
+      "unpacked": 167936,
+      "sha256": "5d6731f9305e1bed7fcab0987382363eb0f11520678694aa260116fb28966b94",
+      "box": [
+        42.469,
+        -104.004,
+        45.992,
+        -96.405
+      ]
+    },
+    {
+      "state": "TN",
+      "file": "TN.sqlite.gz",
+      "places": 8855,
+      "size": 452179,
+      "unpacked": 913408,
+      "sha256": "1c65b466723547b8b6108d17f22f9e6fa098603f5807728bb7fd41675e9df4b9",
+      "box": [
+        34.938,
+        -90.11,
+        36.677,
+        -81.753
+      ]
+    },
+    {
+      "state": "TX",
+      "file": "TX.sqlite.gz",
+      "places": 38157,
+      "size": 1948892,
+      "unpacked": 3796992,
+      "sha256": "1e6ac642a00cf8031a1243ef5b07e1052a9a6df196e40903aac42b101a3141f5",
+      "box": [
+        25.867,
+        -106.635,
+        36.426,
+        -93.771
+      ]
+    },
+    {
+      "state": "UT",
+      "file": "UT.sqlite.gz",
+      "places": 6539,
+      "size": 344238,
+      "unpacked": 696320,
+      "sha256": "716cc6c876e33fc6c0147132fe5c5f4b8c2a05919fe4076511926c8d554ac7d0",
+      "box": [
+        36.957,
+        -114.089,
+        42.012,
+        -109.291
+      ]
+    },
+    {
+      "state": "VA",
+      "file": "VA.sqlite.gz",
+      "places": 16016,
+      "size": 835218,
+      "unpacked": 1679360,
+      "sha256": "a16b8fdbb4b5fe36d055ce5eb407ab92e0f9e41d90f0763ed3e7fe4331ebc462",
+      "box": [
+        36.511,
+        -83.143,
+        39.325,
+        -75.309
+      ]
+    },
+    {
+      "state": "VT",
+      "file": "VT.sqlite.gz",
+      "places": 1328,
+      "size": 73820,
+      "unpacked": 155648,
+      "sha256": "1194d6b1df60d462d55d03e88a6a4222800a60aec458216bfd7943df8333e87e",
+      "box": [
+        42.79,
+        -73.461,
+        45.058,
+        -71.474
+      ]
+    },
+    {
+      "state": "WA",
+      "file": "WA.sqlite.gz",
+      "places": 17872,
+      "size": 944886,
+      "unpacked": 1818624,
+      "sha256": "aeb021f66f76c502bac81a49030bb710f899b7e40816e994c96c16b17fea0fc9",
+      "box": [
+        45.528,
+        -124.661,
+        49.046,
+        -116.991
+      ]
+    },
+    {
+      "state": "WI",
+      "file": "WI.sqlite.gz",
+      "places": 10407,
+      "size": 543503,
+      "unpacked": 1036288,
+      "sha256": "2cbe472809af01f7663b49ec0ab70a495dcaccb8a4c89f58d4fd50c41f7e715e",
+      "box": [
+        42.446,
+        -92.835,
+        46.9,
+        -86.881
+      ]
+    },
+    {
+      "state": "WV",
+      "file": "WV.sqlite.gz",
+      "places": 2483,
+      "size": 125416,
+      "unpacked": 258048,
+      "sha256": "32138db82757eca174cb23b9359d93075e3147dd69404c402a9cffa0a0e41aa0",
+      "box": [
+        37.205,
+        -82.627,
+        40.663,
+        -77.681
+      ]
+    },
+    {
+      "state": "WY",
+      "file": "WY.sqlite.gz",
+      "places": 1009,
+      "size": 53722,
+      "unpacked": 118784,
+      "sha256": "104a4113815836ff2198f8e57aa9c3c4d2645b05e35485df56b69726749303c8",
+      "box": [
+        40.955,
+        -111.073,
+        45.026,
+        -104.025
+      ]
+    }
+  ]
 }
