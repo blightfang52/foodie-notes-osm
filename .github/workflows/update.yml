@@ -1,11 +1,13 @@
 # On the 2nd of each month: cut every US state's food and drink places from Geofabrik's latest
 # OpenStreetMap extracts, check the files and publish them. See tools/update.ps1.
 # A failed run publishes nothing and GitHub emails the repo owner.
+# 18:00 UTC: Geofabrik's overnight extracts are ready, and the run (1-2 hours, at most 4) is
+# done before the app's daily check at 23:00 UTC.
 name: Update from OpenStreetMap
 
 on:
   schedule:
-    - cron: '0 6 2 * *'
+    - cron: '0 18 2 * *'
   workflow_dispatch:
     inputs:
       dry_run:

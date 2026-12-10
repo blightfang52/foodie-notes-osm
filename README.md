@@ -22,7 +22,7 @@ foodie-notes-data, and nothing else is added or joined.
 
 ## Updates
 
-A [monthly job](.github/workflows/update.yml) runs on the 2nd of each month. It cuts every state
+A [monthly job](.github/workflows/update.yml) runs on the 2nd of each month at 18:00 UTC. It cuts every state
 from Geofabrik's latest extracts with [tools/update.ps1](tools/update.ps1) and checks the result:
 
 - no state is missing;
