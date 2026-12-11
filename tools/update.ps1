@@ -30,7 +30,14 @@ $all = @('AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI',
 function Fail([string] $why) { Write-Host "::error::$why"; throw $why }
 
 $release = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
-if ($release -eq $old.release) { Write-Host "Release $release is already published."; return }
+# Cut again the day one was published (a change to what's kept): "<date>-r2", then -r3…, so phones
+# download it again. A dry run just checks the cut.
+if ($old.release -eq $release -or $old.release -like "$release-r*") {
+    if (-not $DryRun) {
+        $n = if ($old.release -match '-r(\d+)$') { [int]$Matches[1] + 1 } else { 2 }
+        $release = "$release-r$n"
+    }
+}
 if ($States.Count -gt 0 -and -not $DryRun) { Fail '-States is for dry runs only: a release has every state' }
 $cut = if ($States.Count -gt 0) { $States } else { $all }
 
