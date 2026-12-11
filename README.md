@@ -15,7 +15,10 @@ foodie-notes-data, and nothing else is added or joined.
   a gzipped SQLite database.
 - Each state file has one `places` table: OpenStreetMap's ID (`n` for a point, `w` for a building
   outline, then its number), name, latitude, longitude (an outline's is the average of its
-  corners), kind (`amenity` or `shop` value), `cuisine` and `opening_hours`.
+  corners), kind (`amenity` or `shop` value), `cuisine` and `opening_hours`; `checked`, when a
+  mapper last confirmed it was there (`check_date`, YYYY-MM-DD or YYYY-MM, often empty); and
+  `edited`, the day it was last edited (YYYY-MM-DD, read with osmium). The app treats places with
+  neither in years as likely gone.
 - Kept: named places tagged `amenity` = restaurant, cafe, fast_food, bar, pub, ice_cream,
   food_court or biergarten, or `shop` = bakery, pastry, confectionery, tea, coffee, deli or
   chocolate.

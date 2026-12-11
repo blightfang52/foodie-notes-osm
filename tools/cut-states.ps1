@@ -9,6 +9,7 @@ deleted one at a time.
   .\cut-states.ps1 -States CA -Pbf C:\maps\california.osm.pbf   # an extract already downloaded
 
 Needs the DuckDB CLI (https://github.com/duckdb/duckdb/releases) on PATH or given with -DuckDb,
+osmium (osmium-tool: each place's last edit date; -NoEdits leaves the dates empty instead),
 and sqlite3 (on PATH, or on Windows the Android SDK's copy). Runs on Windows PowerShell 5.1 and
 on PowerShell 7 (Linux, as in the monthly GitHub job: see update.ps1). Output goes to -Out
 (default tools/out, not committed).
@@ -23,7 +24,10 @@ param(
     [string] $FilesUrl = '',
     [string] $Sqlite = '',
     # One state's extract already on disk (with a single -States), instead of downloading it.
-    [string] $Pbf = ''
+    [string] $Pbf = '',
+    [string] $Osmium = 'osmium',
+    # Leave the last-edit dates empty (no osmium needed): for trying a cut locally.
+    [switch] $NoEdits
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Sqlite) {
@@ -66,18 +70,46 @@ foreach ($state in $States) {
         if ($LASTEXITCODE -ne 0) { throw "Downloading $st's extract failed ($LASTEXITCODE)" }
         $downloaded = $true
     }
+    # Each food place's last edit, which DuckDB's reader doesn't give: osmium keeps only the tagged
+    # places (-R: not their outlines' corners) and writes them as text, one per line
+    # ("n123 v4 dV c0 t2024-05-01T10:00:00Z i0 u T..."), cut down here to id and date.
+    $edits = Join-Path $Out "$st.edits.csv"
+    $lines = New-Object System.Collections.Generic.List[string]
+    $lines.Add('id,edited')
+    if (-not $NoEdits) {
+        $foodPbf = Join-Path $Out "$st.food.osm.pbf"
+        & $Osmium tags-filter $pbfFile 'nw/amenity=restaurant,cafe,fast_food,bar,pub,ice_cream,food_court,biergarten' `
+            'nw/shop=bakery,pastry,confectionery,tea,coffee,deli,chocolate' -R -O -o $foodPbf
+        if ($LASTEXITCODE -ne 0) { throw "osmium tags-filter failed for $st ($LASTEXITCODE)" }
+        $opl = Join-Path $Out "$st.food.opl"
+        & $Osmium cat $foodPbf -f opl -O -o $opl
+        if ($LASTEXITCODE -ne 0) { throw "osmium cat failed for $st ($LASTEXITCODE)" }
+        foreach ($line in [IO.File]::ReadLines($opl)) {
+            if ($line -match '^([nw])(\d+) .*?\bt(\d{4}-\d\d-\d\d)') { $lines.Add("$($Matches[1])$($Matches[2]),$($Matches[3])") }
+        }
+        Remove-Item $foodPbf, $opl
+        # Geofabrik's extracts carry edit dates: none read means something changed, so stop rather than publish without.
+        if ($lines.Count -lt 2) { throw "No edit dates read for $st" }
+    }
+    [IO.File]::WriteAllLines($edits, $lines, $utf8)
     $db = Join-Path $Out "$st.sqlite"
     if (Test-Path $db) { Remove-Item $db }
     $sql = (Get-Content (Join-Path $PSScriptRoot 'cut.sql') -Raw).
         Replace('__PBF__', ($pbfFile -replace '\\', '/')).Replace('__DB__', ($db -replace '\\', '/')).
-        Replace('__STATE__', $st).Replace('__RELEASE__', $Release)
+        Replace('__STATE__', $st).Replace('__RELEASE__', $Release).Replace('__EDITS__', ($edits -replace '\\', '/'))
     $sql | & $DuckDb -no-agent
     if ($LASTEXITCODE -ne 0) { throw "duckdb failed for $st ($LASTEXITCODE)" }
     if ($downloaded) { Remove-Item $pbfFile }
+    Remove-Item $edits
     # Index on latitude: a lookup takes a box around Overture's places, then checks longitude and names.
     & $Sqlite $db "CREATE INDEX places_lat ON places(lat); ANALYZE; VACUUM;"
     if ($LASTEXITCODE -ne 0) { throw "sqlite3 failed for $st" }
     $count = [int](& $Sqlite $db "SELECT COUNT(*) FROM places;")
+    # Nearly every place should have its edit date: far fewer means the ids didn't line up.
+    if (-not $NoEdits) {
+        $dated = [int](& $Sqlite $db "SELECT COUNT(edited) FROM places;")
+        if ($dated -lt 0.9 * $count) { throw "$st`: only $dated of $count places have an edit date" }
+    }
     # The box the app uses to tell which states cover a place: nearly all places (a few placed far
     # off by mistake left out), with about 5 km to spare.
     $q = "LOAD sqlite; SELECT quantile_cont(lat, 0.0005) - 0.05, quantile_cont(lng, 0.0005) - 0.05, quantile_cont(lat, 0.9995) + 0.05, quantile_cont(lng, 0.9995) + 0.05 FROM sqlite_scan('$($db -replace '\\', '/')', 'places');"
