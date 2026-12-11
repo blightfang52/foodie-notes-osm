@@ -22,20 +22,30 @@ CREATE TEMP TABLE corners AS
 CREATE TEMP TABLE edits AS
   SELECT id, edited FROM read_csv('__EDITS__', header = true, columns = {'id': 'VARCHAR', 'edited': 'VARCHAR'});
 
--- checked: when a mapper last confirmed it was there (check_date, YYYY-MM-DD or YYYY-MM); edited: its
--- last edit. The app hides places with neither in years.
+-- Each place's columns from its tags. checked: when a mapper last confirmed it was there (check_date,
+-- YYYY-MM-DD or YYYY-MM). brand: a chain's name. diet: 'vegan' or 'vegetarian' when it has such
+-- options (yes or only). outdoor, takeaway, wheelchair: those tags' values (yes, no, only, limited).
+CREATE TEMP TABLE rows AS
+  SELECT kind AS osm, id, refs, lat, lon, tags['name'] AS name,
+    coalesce(tags['amenity'], tags['shop']) AS kind, tags['cuisine'] AS cuisine, tags['opening_hours'] AS hours,
+    left(coalesce(tags['check_date'], tags['check_date:opening_hours'], tags['survey:date']), 10) AS checked,
+    tags['brand'] AS brand,
+    CASE WHEN tags['diet:vegan'] IN ('yes', 'only') THEN 'vegan'
+      WHEN tags['diet:vegetarian'] IN ('yes', 'only') THEN 'vegetarian' END AS diet,
+    tags['outdoor_seating'] AS outdoor, tags['takeaway'] AS takeaway, tags['wheelchair'] AS wheelchair
+  FROM food;
+
+-- edited: its last edit. The app hides places with neither date in years.
 ATTACH '__DB__' AS s (TYPE SQLITE);
 CREATE TABLE s.places AS
   SELECT p.*, e.edited FROM (
-    SELECT 'n' || id AS id, tags['name'] AS name, lat, lon AS lng,
-      coalesce(tags['amenity'], tags['shop']) AS kind, tags['cuisine'] AS cuisine, tags['opening_hours'] AS hours,
-      left(coalesce(tags['check_date'], tags['check_date:opening_hours'], tags['survey:date']), 10) AS checked
-    FROM food WHERE kind = 'node'
+    SELECT 'n' || id AS id, name, lat, lon AS lng, kind, cuisine, hours, checked, brand, diet, outdoor, takeaway, wheelchair
+    FROM rows WHERE osm = 'node'
     UNION ALL
-    SELECT 'w' || w.id, any_value(w.tags['name']), avg(c.lat), avg(c.lon),
-      any_value(coalesce(w.tags['amenity'], w.tags['shop'])), any_value(w.tags['cuisine']), any_value(w.tags['opening_hours']),
-      any_value(left(coalesce(w.tags['check_date'], w.tags['check_date:opening_hours'], w.tags['survey:date']), 10))
-    FROM (SELECT id, tags, unnest(refs) AS ref FROM food WHERE kind = 'way') w JOIN corners c ON c.id = w.ref
+    SELECT 'w' || w.id, any_value(w.name), avg(c.lat), avg(c.lon), any_value(w.kind), any_value(w.cuisine), any_value(w.hours),
+      any_value(w.checked), any_value(w.brand), any_value(w.diet), any_value(w.outdoor), any_value(w.takeaway), any_value(w.wheelchair)
+    FROM (SELECT id, name, kind, cuisine, hours, checked, brand, diet, outdoor, takeaway, wheelchair, unnest(refs) AS ref
+      FROM rows WHERE osm = 'way') w JOIN corners c ON c.id = w.ref
     GROUP BY w.id
   ) p LEFT JOIN edits e ON e.id = p.id
   ORDER BY round(p.lat, 2), round(p.lng, 2);
