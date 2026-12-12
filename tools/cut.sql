@@ -20,7 +20,7 @@ CREATE TEMP TABLE corners AS
 
 -- When each place was last edited ("n123", "2024-05-01"): one not touched in years is likelier gone.
 CREATE TEMP TABLE edits AS
-  SELECT id, edited FROM read_csv('__EDITS__', header = true, columns = {'id': 'VARCHAR', 'edited': 'VARCHAR'});
+  SELECT id, edited, added FROM read_csv('__EDITS__', header = true, columns = {'id': 'VARCHAR', 'edited': 'VARCHAR', 'added': 'VARCHAR'});
 
 -- Each place's columns from its tags. checked: when a mapper last confirmed it was there (check_date,
 -- YYYY-MM-DD or YYYY-MM). brand: a chain's name. diet: 'vegan' or 'vegetarian' when it has such
@@ -35,10 +35,11 @@ CREATE TEMP TABLE rows AS
     tags['outdoor_seating'] AS outdoor, tags['takeaway'] AS takeaway, tags['wheelchair'] AS wheelchair
   FROM food;
 
--- edited: its last edit. The app hides places with neither date in years.
+-- edited: its last edit. The app hides places with neither date in years. added: when it was added
+-- (see cut-states.ps1), for the app's "Recently added" filter.
 ATTACH '__DB__' AS s (TYPE SQLITE);
 CREATE TABLE s.places AS
-  SELECT p.*, e.edited FROM (
+  SELECT p.*, e.edited, e.added FROM (
     SELECT 'n' || id AS id, name, lat, lon AS lng, kind, cuisine, hours, checked, brand, diet, outdoor, takeaway, wheelchair
     FROM rows WHERE osm = 'node'
     UNION ALL
@@ -50,5 +51,5 @@ CREATE TABLE s.places AS
   ) p LEFT JOIN edits e ON e.id = p.id
   ORDER BY round(p.lat, 2), round(p.lng, 2);
 CREATE TABLE s.meta AS SELECT * FROM (VALUES
-  ('format', '2'), ('release', '__RELEASE__'), ('state', '__STATE__'),
+  ('format', '3'), ('release', '__RELEASE__'), ('state', '__STATE__'),
   ('credit', '© OpenStreetMap contributors'), ('licence', 'ODbL 1.0, https://www.openstreetmap.org/copyright')) t(key, value);

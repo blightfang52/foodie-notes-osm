@@ -20,7 +20,9 @@ foodie-notes-data, and nothing else is added or joined.
   `edited`, the day it was last edited (YYYY-MM-DD, read with osmium). The app treats places with
   neither in years as likely gone. Also `brand` (a chain's name), `diet` (`vegan` or `vegetarian`
   when `diet:vegan` or `diet:vegetarian` is yes or only), and the `outdoor_seating`, `takeaway` and
-  `wheelchair` values as `outdoor`, `takeaway` and `wheelchair`.
+  `wheelchair` values as `outdoor`, `takeaway` and `wheelchair`. Since format 3, `added`: the day
+  it was added, from its first version's date or, edited since, from the latest first-version date
+  among places with a lower ID (IDs are handed out in order).
 - Kept: named places tagged `amenity` = restaurant, cafe, fast_food, bar, pub, ice_cream,
   food_court or biergarten, or `shop` = bakery, pastry, confectionery, tea, coffee, deli or
   chocolate.

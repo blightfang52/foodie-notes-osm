@@ -75,7 +75,7 @@ foreach ($state in $States) {
     # ("n123 v4 dV c0 t2024-05-01T10:00:00Z i0 u T..."), cut down here to id and date.
     $edits = Join-Path $Out "$st.edits.csv"
     $lines = New-Object System.Collections.Generic.List[string]
-    $lines.Add('id,edited')
+    $lines.Add('id,edited,added')
     if (-not $NoEdits) {
         $foodPbf = Join-Path $Out "$st.food.osm.pbf"
         & $Osmium tags-filter $pbfFile 'nw/amenity=restaurant,cafe,fast_food,bar,pub,ice_cream,food_court,biergarten' `
@@ -84,8 +84,22 @@ foreach ($state in $States) {
         $opl = Join-Path $Out "$st.food.opl"
         & $Osmium cat $foodPbf -f opl -O -o $opl
         if ($LASTEXITCODE -ne 0) { throw "osmium cat failed for $st ($LASTEXITCODE)" }
+        # When each was added: a place still on its first version was added on its edit date. Ids are
+        # handed out in order, so one edited since was added after every first version with a lower id:
+        # the latest of their dates (a little early, never late). Older than all of them: OpenStreetMap's start.
+        $rows = New-Object System.Collections.Generic.List[object]
         foreach ($line in [IO.File]::ReadLines($opl)) {
-            if ($line -match '^([nw])(\d+) .*?\bt(\d{4}-\d\d-\d\d)') { $lines.Add("$($Matches[1])$($Matches[2]),$($Matches[3])") }
+            if ($line -match '^([nw])(\d+) v(\d+) .*?\bt(\d{4}-\d\d-\d\d)') {
+                $rows.Add([pscustomobject]@{ kind = $Matches[1]; id = [long]$Matches[2]; first = $Matches[3] -eq '1'; date = $Matches[4] })
+            }
+        }
+        foreach ($group in ($rows | Group-Object kind)) {
+            $latest = '2004-08-09'
+            foreach ($r in ($group.Group | Sort-Object id)) {
+                if ($r.first -and $r.date -gt $latest) { $latest = $r.date }
+                $added = if ($r.first) { $r.date } else { $latest }
+                $lines.Add("$($r.kind)$($r.id),$($r.date),$added")
+            }
         }
         Remove-Item $foodPbf, $opl
         # Geofabrik's extracts carry edit dates: none read means something changed, so stop rather than publish without.
