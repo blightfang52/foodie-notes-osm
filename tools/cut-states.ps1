@@ -68,7 +68,7 @@ foreach ($state in $States) {
         $curl = if ($env:OS -eq 'Windows_NT') { 'curl.exe' } else { 'curl' }
         # Geofabrik sometimes drops or refuses a connection: try again a few times before giving up.
         $clock = [Diagnostics.Stopwatch]::StartNew()
-        & $curl -fsSL --retry 5 --retry-delay 30 --retry-all-errors -o $pbfFile $url
+        & $curl -fsSL --retry 10 --retry-delay 60 --retry-all-errors --connect-timeout 30 -o $pbfFile $url
         if ($LASTEXITCODE -ne 0) { throw "Downloading $st's extract failed ($LASTEXITCODE)" }
         $downloaded = $true
         $mb = (Get-Item $pbfFile).Length / 1MB
