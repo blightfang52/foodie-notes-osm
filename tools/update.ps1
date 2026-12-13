@@ -7,12 +7,26 @@ whose files aren't there yet.
   ./update.ps1 -DryRun                  # cut and check, publish nothing
   ./update.ps1 -DryRun -States CA,NV    # only some states (a dry run, to try it)
 
+The GitHub job runs it in three steps, so the slow downloads (Geofabrik can throttle GitHub to
+0.5 MB/s) are shared by parallel jobs, each with its own 6 hours:
+  -Mode Plan      the release's name and the states split into groups (to $env:GITHUB_OUTPUT)
+  -Mode Cut       one group (-States, -Release, -Part): its files and manifest-part-<Part>.json
+  -Mode Publish   every group's parts in -Out joined into one manifest, checked and published
+Without -Mode it does all three in one go.
+
 Any failed check stops it before anything is published: the files already published stay live,
 and GitHub emails the repo owner that the run failed.
 #>
 param(
+    [ValidateSet('All', 'Plan', 'Cut', 'Publish')] [string] $Mode = 'All',
     [switch] $DryRun,
     [string[]] $States = @(),
+    # Set by Plan for Cut and Publish; worked out from the date otherwise.
+    [string] $Release = '',
+    # Cut: which group this is, for its manifest's name.
+    [string] $Part = 'all',
+    # Plan: how many groups.
+    [int] $Groups = 6,
     [string] $DuckDb = 'duckdb',
     [string] $Sqlite = '',
     [string] $Out = (Join-Path $PSScriptRoot 'out'),
@@ -29,23 +43,66 @@ $all = @('AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI',
 
 function Fail([string] $why) { Write-Host "::error::$why"; throw $why }
 
-$release = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
-# Cut again the day one was published (a change to what's kept): "<date>-r2", then -r3…, so phones
-# download it again. A dry run just checks the cut.
-if ($old.release -eq $release -or $old.release -like "$release-r*") {
-    if (-not $DryRun) {
-        $n = if ($old.release -match '-r(\d+)$') { [int]$Matches[1] + 1 } else { 2 }
-        $release = "$release-r$n"
+$release = $Release
+if (-not $release) {
+    $release = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+    # Cut again the day one was published (a change to what's kept): "<date>-r2", then -r3…, so phones
+    # download it again. A dry run just checks the cut.
+    if ($old.release -eq $release -or $old.release -like "$release-r*") {
+        if (-not $DryRun) {
+            $n = if ($old.release -match '-r(\d+)$') { [int]$Matches[1] + 1 } else { 2 }
+            $release = "$release-r$n"
+        }
     }
 }
-if ($States.Count -gt 0 -and -not $DryRun) { Fail '-States is for dry runs only: a release has every state' }
-$cut = if ($States.Count -gt 0) { $States } else { $all }
-
-# 1. Cut.
+if ($States.Count -gt 0 -and -not $DryRun -and $Mode -ne 'Cut') { Fail '-States is for dry runs only: a release has every state' }
+$cut = if ($States.Count -gt 0) { @($States | ForEach-Object { $_.Trim().ToUpper() }) } else { $all }
 $tag = "osm-$release"
-if (Test-Path $Out) { Get-ChildItem $Out -Filter '*.sqlite*' | Remove-Item }
-& (Join-Path $PSScriptRoot 'cut-states.ps1') -States $cut -Release $release -Out $Out -DuckDb $DuckDb `
-    -Sqlite $Sqlite -FilesUrl "https://github.com/$Repo/releases/download/$tag/"
+
+if ($Mode -eq 'Plan') {
+    # Groups of about the same size, by last month's files (a state not in it counts as a middling one),
+    # biggest first into whichever group is smallest so far.
+    $weight = @{}
+    foreach ($e in $old.states) { $weight[$e.state] = [double]$e.unpacked }
+    $middling = if ($weight.Count) { ($weight.Values | Measure-Object -Average).Average } else { 1 }
+    $n = [Math]::Max(1, [Math]::Min($Groups, $cut.Count))
+    $sums = New-Object double[] $n
+    $lists = @(1..$n | ForEach-Object { , (New-Object System.Collections.Generic.List[string]) })
+    foreach ($s in ($cut | Sort-Object { if ($weight.ContainsKey($_)) { $weight[$_] } else { $middling } } -Descending)) {
+        $i = [Array]::IndexOf($sums, ($sums | Measure-Object -Minimum).Minimum)
+        $lists[$i].Add($s)
+        $sums[$i] += if ($weight.ContainsKey($s)) { $weight[$s] } else { $middling }
+    }
+    $groupsJson = ConvertTo-Json -Compress -InputObject @($lists | ForEach-Object { $_ -join ',' })
+    Write-Host "Release $release; groups: $groupsJson"
+    if ($env:GITHUB_OUTPUT) {
+        Add-Content -Path $env:GITHUB_OUTPUT -Value "release=$release" -Encoding utf8
+        Add-Content -Path $env:GITHUB_OUTPUT -Value "groups=$groupsJson" -Encoding utf8
+    }
+    return
+}
+
+# 1. Cut (this group's states, or all of them).
+if ($Mode -in 'All', 'Cut') {
+    if (Test-Path $Out) { Get-ChildItem $Out -Filter '*.sqlite*' | Remove-Item }
+    if (Test-Path $Out) { Get-ChildItem $Out -Filter 'manifest-part-*.json' | Remove-Item }
+    & (Join-Path $PSScriptRoot 'cut-states.ps1') -States $cut -Release $release -Out $Out -DuckDb $DuckDb `
+        -Sqlite $Sqlite -FilesUrl "https://github.com/$Repo/releases/download/$tag/"
+    Move-Item -Force (Join-Path $Out 'manifest.json') (Join-Path $Out "manifest-part-$Part.json")
+    if ($Mode -eq 'Cut') { Write-Host "Cut $($cut -join ', ') for $release."; return }
+}
+
+# Every group's part joined into the one manifest.
+$parts = @(Get-ChildItem $Out -Filter 'manifest-part-*.json')
+if (-not $parts) { Fail "No cut parts in $Out" }
+$joined = @($parts | ForEach-Object { (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).states } | Sort-Object state)
+$dupes = $joined | Group-Object state | Where-Object Count -gt 1
+if ($dupes) { Fail "States cut twice: $(($dupes | ForEach-Object Name) -join ', ')" }
+foreach ($p in $parts) {
+    if ((Get-Content $p.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).release -ne $release) { Fail "$($p.Name) is for another release" }
+}
+$manifest = [ordered]@{ format = 1; release = $release; filesUrl = "https://github.com/$Repo/releases/download/$tag/"; states = $joined }
+[IO.File]::WriteAllText((Join-Path $Out 'manifest.json'), ($manifest | ConvertTo-Json -Depth 4), $utf8)
 $new = Get-Content (Join-Path $Out 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 
 # 2. Checks: every state there, and none far from last month (a big jump means a broken cut).

@@ -27,12 +27,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      groups: ${{ steps.plan.outputs.groups }}
     steps:
       - uses: actions/checkout@v5
+      - id: plan
+        shell: pwsh
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          STATES: ${{ inputs.states }}
+        run: |
+          $opts = @{ Mode = 'Plan' }
+          if ($env:DRY_RUN -eq 'true') { $opts.DryRun = $true }
+          if ($env:STATES) { $opts.States = $env:STATES -split ',' | ForEach-Object { $_.Trim() } }
+          ./tools/update.ps1 @opts
 
+  cut:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      # One group failing stops the others: nothing would be published anyway.
+      fail-fast: true
+      matrix:
+        states: ${{ fromJSON(needs.plan.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v5
       - name: Install DuckDB, sqlite3 and osmium
         run: |
           sudo apt-get update -q
@@ -45,17 +68,46 @@ jobs:
           find "$RUNNER_TEMP/duckdb-cli" -type f -name duckdb -exec install -m 755 {} "$RUNNER_TEMP/duckdb" \;
           "$RUNNER_TEMP/duckdb" --version
           "$RUNNER_TEMP/duckdb" -c "INSTALL spatial; INSTALL sqlite;"
+      - name: Cut ${{ matrix.states }}
+        shell: pwsh
+        env:
+          RELEASE: ${{ needs.plan.outputs.release }}
+          STATES: ${{ matrix.states }}
+          PART: ${{ strategy.job-index }}
+        run: |
+          ./tools/update.ps1 -Mode Cut -Release $env:RELEASE -Part $env:PART `
+            -States ($env:STATES -split ',') -DuckDb "$env:RUNNER_TEMP/duckdb" -Sqlite sqlite3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cut-${{ strategy.job-index }}
+          path: |
+            tools/out/*.sqlite.gz
+            tools/out/manifest-part-*.json
+          if-no-files-found: error
+          retention-days: 3
 
-      - name: Cut, check and publish
+  publish:
+    needs: [plan, cut]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cut-*
+          path: tools/out
+          merge-multiple: true
+      - name: Join, check and publish
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ inputs.dry_run }}
           STATES: ${{ inputs.states }}
+          RELEASE: ${{ needs.plan.outputs.release }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          $opts = @{ DuckDb = "$env:RUNNER_TEMP/duckdb"; Sqlite = 'sqlite3' }
+          $opts = @{ Mode = 'Publish'; Release = $env:RELEASE }
           if ($env:DRY_RUN -eq 'true') { $opts.DryRun = $true }
           if ($env:STATES) { $opts.States = $env:STATES -split ',' | ForEach-Object { $_.Trim() } }
           ./tools/update.ps1 @opts
