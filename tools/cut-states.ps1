@@ -67,13 +67,17 @@ foreach ($state in $States) {
         # there "curl" is its alias, so the real one is curl.exe).
         $curl = if ($env:OS -eq 'Windows_NT') { 'curl.exe' } else { 'curl' }
         # Geofabrik sometimes drops or refuses a connection: try again a few times before giving up.
+        $clock = [Diagnostics.Stopwatch]::StartNew()
         & $curl -fsSL --retry 5 --retry-delay 30 --retry-all-errors -o $pbfFile $url
         if ($LASTEXITCODE -ne 0) { throw "Downloading $st's extract failed ($LASTEXITCODE)" }
         $downloaded = $true
+        $mb = (Get-Item $pbfFile).Length / 1MB
+        Write-Host ('    downloaded {0:N0} MB in {1:N0} s ({2:N1} MB/s)' -f $mb, $clock.Elapsed.TotalSeconds, ($mb / [Math]::Max(1, $clock.Elapsed.TotalSeconds)))
     }
     # Each food place's last edit, which DuckDB's reader doesn't give: osmium keeps only the tagged
     # places (-R: not their outlines' corners) and writes them as text, one per line
     # ("n123 v4 dV c0 t2024-05-01T10:00:00Z i0 u T..."), cut down here to id and date.
+    $datesClock = [Diagnostics.Stopwatch]::StartNew()
     $edits = Join-Path $Out "$st.edits.csv"
     $lines = New-Object System.Collections.Generic.List[string]
     $lines.Add('id,edited,added')
@@ -105,7 +109,9 @@ foreach ($state in $States) {
         Remove-Item $foodPbf, $opl
         # Geofabrik's extracts carry edit dates: none read means something changed, so stop rather than publish without.
         if ($lines.Count -lt 2) { throw "No edit dates read for $st" }
+        Write-Host ('    edit dates in {0:N0} s' -f $datesClock.Elapsed.TotalSeconds)
     }
+    $clock = [Diagnostics.Stopwatch]::StartNew()
     [IO.File]::WriteAllLines($edits, $lines, $utf8)
     $db = Join-Path $Out "$st.sqlite"
     if (Test-Path $db) { Remove-Item $db }
@@ -114,6 +120,7 @@ foreach ($state in $States) {
         Replace('__STATE__', $st).Replace('__RELEASE__', $Release).Replace('__EDITS__', ($edits -replace '\\', '/'))
     $sql | & $DuckDb -no-agent
     if ($LASTEXITCODE -ne 0) { throw "duckdb failed for $st ($LASTEXITCODE)" }
+    Write-Host ('    DuckDB cut in {0:N0} s' -f $clock.Elapsed.TotalSeconds)
     if ($downloaded) { Remove-Item $pbfFile }
     Remove-Item $edits
     # Index on latitude: a lookup takes a box around Overture's places, then checks longitude and names.
