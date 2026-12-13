@@ -66,7 +66,8 @@ foreach ($state in $States) {
         # curl streams to disk (Windows PowerShell's Invoke-WebRequest holds a 1 GB file in memory first;
         # there "curl" is its alias, so the real one is curl.exe).
         $curl = if ($env:OS -eq 'Windows_NT') { 'curl.exe' } else { 'curl' }
-        & $curl -fsSL -o $pbfFile $url
+        # Geofabrik sometimes drops or refuses a connection: try again a few times before giving up.
+        & $curl -fsSL --retry 5 --retry-delay 30 --retry-all-errors -o $pbfFile $url
         if ($LASTEXITCODE -ne 0) { throw "Downloading $st's extract failed ($LASTEXITCODE)" }
         $downloaded = $true
     }
