@@ -140,6 +140,10 @@ foreach ($state in $States) {
         size = (Get-Item $gz).Length; unpacked = (Get-Item $db).Length; sha256 = $sha; box = $box
     }
     Write-Host ("{0}: {1:N0} places, {2:N1} MB SQLite, {3:N1} MB gzipped" -f $st, $count, ((Get-Item $db).Length / 1MB), ((Get-Item $gz).Length / 1MB))
+    # How the "added" dates came out: undated, and added in the last 30 and 90 days.
+    $q = "LOAD sqlite; SELECT count(*) FILTER (WHERE added IS NULL), count(*) FILTER (WHERE added >= strftime(current_date - 30, '%Y-%m-%d')), count(*) FILTER (WHERE added >= strftime(current_date - 90, '%Y-%m-%d')), min(added), max(added) FROM sqlite_scan('$($db -replace '\\', '/')', 'places');"
+    $a = (& $DuckDb -no-agent -csv -noheader -c $q) -split ','
+    Write-Host ("    added: {0} undated, {1} in 30 days, {2} in 90 days, {3} to {4}" -f $a)
 }
 
 # The manifest the app reads (committed in this repo; files attached to the release).
