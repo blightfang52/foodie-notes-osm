@@ -160,7 +160,8 @@ $notesPath = Join-Path $Out 'release-notes.md'
 if ($DryRun) { Write-Host "Dry run: nothing published. Would publish $tag."; return }
 
 # 4. Publish: the release with its files, then the manifest that points at them.
-$files = $fresh | ForEach-Object { Join-Path $Out $_.file }
+# Always a list (a daily release has one file, and gh then gets it as a single argument).
+$files = @($fresh | ForEach-Object { Join-Path $Out $_.file })
 gh release view $tag --repo $Repo *> $null
 if ($LASTEXITCODE -eq 0) {
     gh release upload $tag @files --repo $Repo --clobber
