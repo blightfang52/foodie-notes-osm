@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "release": "2026-12-13",
-  "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/",
+  "release": "2026-12-16",
+  "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-16/",
   "states": [
     {
       "state": "AK",
@@ -15,7 +15,9 @@
         -176.689,
         71.349,
         -129.945
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "AL",
@@ -29,7 +31,9 @@
         -88.385,
         35.036,
         -84.951
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "AR",
@@ -43,7 +47,9 @@
         -94.606,
         36.549,
         -89.82
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "AZ",
@@ -57,15 +63,17 @@
         -114.834,
         37.041,
         -109.011
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "CA",
       "file": "CA.sqlite.gz",
-      "places": 64017,
-      "size": 3921303,
-      "unpacked": 8699904,
-      "sha256": "7940e6e70bfd36e494db3fe28c0cbb676f805d85ed07f9a9b57d106e5641e431",
+      "places": 64053,
+      "size": 3923376,
+      "unpacked": 8695808,
+      "sha256": "02ecd06183f03751cf7b563d34c9960826adb962ba0920640a188984b91c8cfa",
       "box": [
         32.5,
         -124.237,
@@ -85,7 +93,9 @@
         -108.795,
         40.783,
         -102.2
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "CT",
@@ -99,7 +109,9 @@
         -73.722,
         42.083,
         -71.78
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "DC",
@@ -113,7 +125,9 @@
         -77.156,
         39.036,
         -76.878
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "DE",
@@ -127,7 +141,9 @@
         -75.83,
         39.884,
         -75.002
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "FL",
@@ -141,7 +157,9 @@
         -87.471,
         30.842,
         -79.986
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "GA",
@@ -155,7 +173,9 @@
         -85.563,
         35.038,
         -80.794
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "HI",
@@ -169,7 +189,9 @@
         -159.823,
         22.273,
         -154.896
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "IA",
@@ -183,7 +205,9 @@
         -96.532,
         43.524,
         -90.126
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "ID",
@@ -197,7 +221,9 @@
         -117.089,
         48.748,
         -111.061
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "IL",
@@ -211,7 +237,9 @@
         -91.458,
         42.546,
         -87.476
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "IN",
@@ -225,7 +253,9 @@
         -87.984,
         41.803,
         -84.765
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "KS",
@@ -239,7 +269,9 @@
         -101.858,
         39.948,
         -94.557
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "KY",
@@ -253,7 +285,9 @@
         -89.3,
         39.164,
         -82.221
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "LA",
@@ -267,7 +301,9 @@
         -94.035,
         33.044,
         -89.623
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "MA",
@@ -281,7 +317,9 @@
         -73.417,
         42.914,
         -69.907
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "MD",
@@ -295,7 +333,9 @@
         -79.459,
         39.761,
         -75.002
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "ME",
@@ -309,7 +349,9 @@
         -71.031,
         47.487,
         -66.933
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "MI",
@@ -323,7 +365,9 @@
         -90.218,
         47.518,
         -82.374
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "MN",
@@ -337,7 +381,9 @@
         -97.082,
         48.963,
         -90.278
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "MO",
@@ -351,7 +397,9 @@
         -95.444,
         40.515,
         -89.336
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "MS",
@@ -365,7 +413,9 @@
         -91.458,
         35.045,
         -88.141
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "MT",
@@ -379,7 +429,9 @@
         -115.943,
         48.921,
         -104.099
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "NC",
@@ -393,7 +445,9 @@
         -84.092,
         36.584,
         -75.418
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "ND",
@@ -407,7 +461,9 @@
         -104.08,
         49.053,
         -96.554
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "NE",
@@ -421,7 +477,9 @@
         -103.933,
         42.959,
         -95.552
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "NH",
@@ -435,7 +493,9 @@
         -72.57,
         45.133,
         -70.679
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "NJ",
@@ -449,7 +509,9 @@
         -75.565,
         41.33,
         -73.896
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "NM",
@@ -463,7 +525,9 @@
         -109.093,
         36.984,
         -102.992
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "NV",
@@ -477,7 +541,9 @@
         -120.034,
         42.035,
         -114.0
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "NY",
@@ -491,7 +557,9 @@
         -79.628,
         45.02,
         -71.892
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "OH",
@@ -505,7 +573,9 @@
         -84.853,
         41.994,
         -80.503
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "OK",
@@ -519,7 +589,9 @@
         -101.825,
         37.048,
         -94.439
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "OR",
@@ -533,7 +605,9 @@
         -124.476,
         46.243,
         -116.89
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "PA",
@@ -547,7 +621,9 @@
         -80.555,
         42.265,
         -74.671
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "RI",
@@ -561,7 +637,9 @@
         -71.883,
         42.066,
         -71.083
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "SC",
@@ -575,7 +653,9 @@
         -83.161,
         35.23,
         -78.556
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "SD",
@@ -589,7 +669,9 @@
         -104.004,
         45.992,
         -96.405
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "TN",
@@ -603,7 +685,9 @@
         -90.11,
         36.677,
         -81.753
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "TX",
@@ -617,7 +701,9 @@
         -106.635,
         36.426,
         -93.771
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "UT",
@@ -631,7 +717,9 @@
         -114.089,
         42.012,
         -109.291
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "VA",
@@ -645,7 +733,9 @@
         -83.143,
         39.325,
         -75.309
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "VT",
@@ -659,7 +749,9 @@
         -73.461,
         45.058,
         -71.474
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "WA",
@@ -673,7 +765,9 @@
         -124.661,
         49.046,
         -116.991
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "WI",
@@ -687,7 +781,9 @@
         -92.835,
         46.9,
         -86.881
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "WV",
@@ -701,7 +797,9 @@
         -82.627,
         40.663,
         -77.681
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     },
     {
       "state": "WY",
@@ -715,7 +813,9 @@
         -111.073,
         45.026,
         -104.025
-      ]
+      ],
+      "release": "2026-12-13",
+      "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-13/"
     }
   ]
 }
