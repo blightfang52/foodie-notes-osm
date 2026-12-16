@@ -83,8 +83,11 @@ foreach ($state in $States) {
     $lines.Add('id,edited,added')
     if (-not $NoEdits) {
         $foodPbf = Join-Path $Out "$st.food.osm.pbf"
-        & $Osmium tags-filter $pbfFile 'nw/amenity=restaurant,cafe,fast_food,bar,pub,ice_cream,food_court,biergarten' `
-            'nw/shop=bakery,pastry,confectionery,tea,coffee,deli,chocolate' -R -O -o $foodPbf
+        # The same kinds as cut.sql, open or not yet (construction:, planned: and proposed: prefixes).
+        $amenities = 'restaurant,cafe,fast_food,bar,pub,ice_cream,food_court,biergarten'
+        $shops = 'bakery,pastry,confectionery,tea,coffee,deli,chocolate'
+        $filters = foreach ($prefix in '', 'construction:', 'planned:', 'proposed:') { "nw/${prefix}amenity=$amenities"; "nw/${prefix}shop=$shops" }
+        & $Osmium tags-filter $pbfFile @filters -R -O -o $foodPbf
         if ($LASTEXITCODE -ne 0) { throw "osmium tags-filter failed for $st ($LASTEXITCODE)" }
         $opl = Join-Path $Out "$st.food.opl"
         & $Osmium cat $foodPbf -f opl -O -o $opl
@@ -124,9 +127,10 @@ foreach ($state in $States) {
     if ($downloaded) { Remove-Item $pbfFile }
     Remove-Item $edits
     # Index on latitude: a lookup takes a box around Overture's places, then checks longitude and names.
-    & $Sqlite $db "CREATE INDEX places_lat ON places(lat); ANALYZE; VACUUM;"
+    & $Sqlite $db "CREATE INDEX places_lat ON places(lat); CREATE INDEX coming_lat ON coming(lat); ANALYZE; VACUUM;"
     if ($LASTEXITCODE -ne 0) { throw "sqlite3 failed for $st" }
     $count = [int](& $Sqlite $db "SELECT COUNT(*) FROM places;")
+    $coming = [int](& $Sqlite $db "SELECT COUNT(*) FROM coming;")
     # Nearly every place should have its edit date: far fewer means the ids didn't line up.
     if (-not $NoEdits) {
         $dated = [int](& $Sqlite $db "SELECT COUNT(edited) FROM places;")
@@ -146,7 +150,7 @@ foreach ($state in $States) {
         state = $st; file = "$st.sqlite.gz"; places = $count
         size = (Get-Item $gz).Length; unpacked = (Get-Item $db).Length; sha256 = $sha; box = $box
     }
-    Write-Host ("{0}: {1:N0} places, {2:N1} MB SQLite, {3:N1} MB gzipped" -f $st, $count, ((Get-Item $db).Length / 1MB), ((Get-Item $gz).Length / 1MB))
+    Write-Host ("{0}: {1:N0} places (and {2:N0} not open yet), {3:N1} MB SQLite, {4:N1} MB gzipped" -f $st, $count, $coming, ((Get-Item $db).Length / 1MB), ((Get-Item $gz).Length / 1MB))
     # How the "added" dates came out: undated, and added in the last 30 and 90 days.
     $q = "LOAD sqlite; SELECT count(*) FILTER (WHERE added IS NULL), count(*) FILTER (WHERE added >= strftime(current_date - 30, '%Y-%m-%d')), count(*) FILTER (WHERE added >= strftime(current_date - 90, '%Y-%m-%d')), min(added), max(added) FROM sqlite_scan('$($db -replace '\\', '/')', 'places');"
     $a = (& $DuckDb -no-agent -csv -noheader -c $q) -split ','

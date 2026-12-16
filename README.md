@@ -24,10 +24,15 @@ foodie-notes-data, and nothing else is added or joined.
   when `diet:vegan` or `diet:vegetarian` is yes or only), and the `outdoor_seating`, `takeaway` and
   `wheelchair` values as `outdoor`, `takeaway` and `wheelchair`. Since format 3, `added`: the day
   it was added, from its first version's date or, edited since, from the latest first-version date
-  among places with a lower ID (IDs are handed out in order).
+  among places with a lower ID (IDs are handed out in order). Since format 4, `opens`:
+  `opening_date` (YYYY-MM-DD, YYYY-MM, YYYY or text such as `future`).
+- Since format 4, a second table, `coming`: places not open yet. It has the same columns, plus
+  `soon`: `construction`, or `planned` (for `planned:` and `proposed:`). Its kind comes from that
+  prefixed tag. Apps that read only `places` don't see these.
 - Kept: named places tagged `amenity` = restaurant, cafe, fast_food, bar, pub, ice_cream,
   food_court or biergarten, or `shop` = bakery, pastry, confectionery, tea, coffee, deli or
-  chocolate.
+  chocolate (in `places`). The same values under `construction:`, `planned:` or `proposed:`, with no
+  such plain `amenity` or `shop`, go in `coming`.
 
 ## Updates
 
@@ -51,7 +56,7 @@ its spatial and sqlite extensions) and sqlite3.
 Data © OpenStreetMap contributors, available under the
 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/); see
 https://www.openstreetmap.org/copyright. These files are a derived database and are published under
-the same licence. Changes made: only US food and drink places with a name are kept, only some tags
+the same licence. Changes made: only US food and drink places (open or not yet) with a name are kept, only some tags
 are kept, building outlines become one position, and the data is converted to SQLite files, one per
 state.
 
