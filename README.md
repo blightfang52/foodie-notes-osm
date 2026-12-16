@@ -11,8 +11,10 @@ foodie-notes-data, and nothing else is added or joined.
 ## What's in it
 
 - `manifest.json`: the current release and one entry per state file (name, size, SHA-256, box).
-- State files are attached to [Releases](../../releases), one release a month: `<state>.sqlite.gz`,
-  a gzipped SQLite database.
+- State files are attached to [Releases](../../releases): `<state>.sqlite.gz`, a gzipped SQLite
+  database. A monthly release has every state; a daily one only the states cut that day, and
+  `manifest.json` gives each of the others its own `release` and `filesUrl` (the release it was
+  last cut in).
 - Each state file has one `places` table: OpenStreetMap's ID (`n` for a point, `w` for a building
   outline, then its number), name, latitude, longitude (an outline's is the average of its
   corners), kind (`amenity` or `shop` value), `cuisine` and `opening_hours`; `checked`, when a
@@ -29,15 +31,17 @@ foodie-notes-data, and nothing else is added or joined.
 
 ## Updates
 
-A [monthly job](.github/workflows/update.yml) runs on the 2nd of each month at 18:00 UTC. It cuts every state
-from Geofabrik's latest extracts with [tools/update.ps1](tools/update.ps1) and checks the result:
+A [job](.github/workflows/update.yml) runs every day at 18:00 UTC. On the 2nd of each month it cuts
+every state from Geofabrik's latest extracts with [tools/update.ps1](tools/update.ps1); on other
+days only the states in `DAILY_STATES` (California), carrying the rest over. It checks the result:
 
 - no state is missing;
 - each state's place count is within 20–25% of the last release;
 - every checksum matches.
 
 If every check passes, it publishes the files as a new release, then updates `manifest.json`. If a
-check fails, it publishes nothing and the last release stays live.
+check fails, it publishes nothing and the last release stays live. Releases that `manifest.json` no
+longer points to are deleted once they're a week old.
 
 To cut by hand, use [tools/cut-states.ps1](tools/cut-states.ps1). It needs the DuckDB CLI (with
 its spatial and sqlite extensions) and sqlite3.

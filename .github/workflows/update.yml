@@ -1,5 +1,6 @@
 # On the 2nd of each month: cut every US state's food and drink places from Geofabrik's latest
-# OpenStreetMap extracts, check the files and publish them. See tools/update.ps1.
+# OpenStreetMap extracts, check the files and publish them. Every other day: only DAILY_STATES, the
+# rest carried over from their last release. See tools/update.ps1.
 # A failed run publishes nothing and GitHub emails the repo owner.
 # 18:00 UTC: Geofabrik's overnight extracts are ready, and the run (1-2 hours; longer when Geofabrik throttles it, at most ~6) is
 # done before the app's daily check at 23:00 UTC.
@@ -8,6 +9,8 @@ name: Update from OpenStreetMap
 on:
   schedule:
     - cron: '0 18 2 * *'
+    # Daily (skipped on the 2nd, which the monthly run covers).
+    - cron: '0 18 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -18,6 +21,14 @@ on:
         description: Only these states, e.g. DC,RI (dry runs only; empty for all)
         type: string
         default: ''
+      daily:
+        description: A daily run (only DAILY_STATES, the rest carried over)
+        type: boolean
+        default: false
+
+# The states cut every day: where my places are.
+env:
+  DAILY_STATES: CA
 
 permissions:
   contents: write
@@ -32,6 +43,8 @@ jobs:
     outputs:
       release: ${{ steps.plan.outputs.release }}
       groups: ${{ steps.plan.outputs.groups }}
+      daily: ${{ steps.plan.outputs.daily }}
+      skip: ${{ steps.plan.outputs.skip }}
     steps:
       - uses: actions/checkout@v5
       - id: plan
@@ -39,14 +52,23 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.dry_run }}
           STATES: ${{ inputs.states }}
+          DAILY_RUN: ${{ github.event.schedule == '0 18 * * *' || inputs.daily }}
         run: |
+          $daily = if ($env:DAILY_RUN -eq 'true') { $env:DAILY_STATES } else { '' }
+          # The monthly run covers the 2nd.
+          $skip = $env:GITHUB_EVENT_NAME -eq 'schedule' -and $daily -and (Get-Date).ToUniversalTime().Day -eq 2
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "daily=$daily" -Encoding utf8
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "skip=$($skip.ToString().ToLower())" -Encoding utf8
+          if ($skip) { Write-Host 'The 2nd: the monthly run cuts every state.'; Add-Content -Path $env:GITHUB_OUTPUT -Value 'groups=[]' -Encoding utf8; return }
           $opts = @{ Mode = 'Plan' }
           if ($env:DRY_RUN -eq 'true') { $opts.DryRun = $true }
           if ($env:STATES) { $opts.States = $env:STATES -split ',' | ForEach-Object { $_.Trim() } }
+          if ($daily) { $opts.Daily = $daily -split ',' }
           ./tools/update.ps1 @opts
 
   cut:
     needs: plan
+    if: needs.plan.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -88,6 +110,7 @@ jobs:
 
   publish:
     needs: [plan, cut]
+    if: needs.plan.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -104,10 +127,12 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           STATES: ${{ inputs.states }}
           RELEASE: ${{ needs.plan.outputs.release }}
+          DAILY: ${{ needs.plan.outputs.daily }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           $opts = @{ Mode = 'Publish'; Release = $env:RELEASE }
           if ($env:DRY_RUN -eq 'true') { $opts.DryRun = $true }
           if ($env:STATES) { $opts.States = $env:STATES -split ',' | ForEach-Object { $_.Trim() } }
+          if ($env:DAILY) { $opts.Daily = $env:DAILY -split ',' }
           ./tools/update.ps1 @opts

@@ -6,6 +6,11 @@ whose files aren't there yet.
 
   ./update.ps1 -DryRun                  # cut and check, publish nothing
   ./update.ps1 -DryRun -States CA,NV    # only some states (a dry run, to try it)
+  ./update.ps1 -Daily CA                # the daily job: cut only these, carry the rest over
+
+Daily releases cut only the -Daily states; every other state stays on the release it was last cut in
+(its manifest entry gives its own "release" and "filesUrl"), so phones don't download it again.
+After publishing, releases nothing in the manifest points to are deleted once a week old.
 
 The GitHub job runs it in three steps, so the slow downloads (Geofabrik can throttle GitHub to
 0.5 MB/s) are shared by parallel jobs, each with its own 6 hours:
@@ -21,6 +26,8 @@ param(
     [ValidateSet('All', 'Plan', 'Cut', 'Publish')] [string] $Mode = 'All',
     [switch] $DryRun,
     [string[]] $States = @(),
+    # The daily job: cut only these states; the rest are carried over from the last manifest.
+    [string[]] $Daily = @(),
     # Set by Plan for Cut and Publish; worked out from the date otherwise.
     [string] $Release = '',
     # Cut: which group this is, for its manifest's name.
@@ -55,8 +62,9 @@ if (-not $release) {
         }
     }
 }
-if ($States.Count -gt 0 -and -not $DryRun -and $Mode -ne 'Cut') { Fail '-States is for dry runs only: a release has every state' }
-$cut = if ($States.Count -gt 0) { @($States | ForEach-Object { $_.Trim().ToUpper() }) } else { $all }
+if ($States.Count -gt 0 -and -not $DryRun -and $Mode -ne 'Cut') { Fail '-States is for dry runs only: a release has every state (-Daily carries the rest over)' }
+$Daily = @($Daily | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToUpper() } | Where-Object { $_ })
+$cut = if ($States.Count -gt 0) { @($States | ForEach-Object { $_.Trim().ToUpper() }) } elseif ($Daily.Count -gt 0) { $Daily } else { $all }
 $tag = "osm-$release"
 
 if ($Mode -eq 'Plan') {
@@ -95,12 +103,24 @@ if ($Mode -in 'All', 'Cut') {
 # Every group's part joined into the one manifest.
 $parts = @(Get-ChildItem $Out -Filter 'manifest-part-*.json')
 if (-not $parts) { Fail "No cut parts in $Out" }
-$joined = @($parts | ForEach-Object { (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).states } | Sort-Object state)
+$joined = @($parts | ForEach-Object { (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).states })
 $dupes = $joined | Group-Object state | Where-Object Count -gt 1
 if ($dupes) { Fail "States cut twice: $(($dupes | ForEach-Object Name) -join ', ')" }
 foreach ($p in $parts) {
     if ((Get-Content $p.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).release -ne $release) { Fail "$($p.Name) is for another release" }
 }
+# A daily release: every state not cut stays on the release it was last cut in.
+$carried = @()
+if ($Daily.Count -gt 0) {
+    $carried = @($old.states | Where-Object { $cut -notcontains $_.state } | ForEach-Object {
+            $e = [ordered]@{}
+            foreach ($prop in $_.PSObject.Properties) { $e[$prop.Name] = $prop.Value }
+            if (-not $e.Contains('release')) { $e['release'] = $old.release }
+            if (-not $e.Contains('filesUrl')) { $e['filesUrl'] = $old.filesUrl }
+            [pscustomobject]$e
+        })
+}
+$joined = @(@($joined) + $carried | Sort-Object state)
 $manifest = [ordered]@{ format = 1; release = $release; filesUrl = "https://github.com/$Repo/releases/download/$tag/"; states = $joined }
 [IO.File]::WriteAllText((Join-Path $Out 'manifest.json'), ($manifest | ConvertTo-Json -Depth 4), $utf8)
 $new = Get-Content (Join-Path $Out 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -109,7 +129,9 @@ $new = Get-Content (Join-Path $Out 'manifest.json') -Raw -Encoding UTF8 | Conver
 $newStates = @($new.states | ForEach-Object { $_.state })
 $missing = $cut | Where-Object { $newStates -notcontains $_ }
 if ($missing) { Fail "States missing from the cut: $($missing -join ', ')" }
-foreach ($e in $new.states) {
+if ($Daily.Count -gt 0 -and $newStates.Count -lt $old.states.Count) { Fail "Only $($newStates.Count) states, was $($old.states.Count)" }
+$fresh = @($new.states | Where-Object { $cut -contains $_.state })
+foreach ($e in $fresh) {
     if ($e.places -lt 100) { Fail ("{0}: only {1:N0} places" -f $e.state, $e.places) }
     $was = $old.states | Where-Object { $_.state -eq $e.state }
     if ($was) {
@@ -124,8 +146,12 @@ $total = ($new.states | Measure-Object places -Sum).Sum
 Write-Host ("Checks passed: {0} states, {1:N0} places" -f $newStates.Count, $total)
 
 # 3. Release notes.
-$lines = $new.states | ForEach-Object { "- {0}.sqlite.gz: {1:N0} places, {2:N1} MB" -f $_.state, $_.places, ($_.size / 1MB) }
-$notes = "OpenStreetMap food and drink places in the US as of $release, one file per state ($($newStates.Count) files; {0:N0} places), cut from Geofabrik's extracts.`n`n" -f $total
+$lines = $fresh | ForEach-Object { "- {0}.sqlite.gz: {1:N0} places, {2:N1} MB" -f $_.state, $_.places, ($_.size / 1MB) }
+$notes = if ($Daily.Count -gt 0) {
+    "OpenStreetMap food and drink places in $($cut -join ', ') as of $release, cut from Geofabrik's extracts. The other states stay on the releases manifest.json lists for them.`n`n"
+} else {
+    "OpenStreetMap food and drink places in the US as of $release, one file per state ($($newStates.Count) files; {0:N0} places), cut from Geofabrik's extracts.`n`n" -f $total
+}
 $notes += ($lines -join "`n") + "`n`nChecksums (SHA-256) are in manifest.json in the repo.`n`n"
 $notes += "Data $([char]0xA9) OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0: https://www.openstreetmap.org/copyright`n"
 $notesPath = Join-Path $Out 'release-notes.md'
@@ -134,7 +160,7 @@ $notesPath = Join-Path $Out 'release-notes.md'
 if ($DryRun) { Write-Host "Dry run: nothing published. Would publish $tag."; return }
 
 # 4. Publish: the release with its files, then the manifest that points at them.
-$files = $new.states | ForEach-Object { Join-Path $Out $_.file }
+$files = $fresh | ForEach-Object { Join-Path $Out $_.file }
 gh release view $tag --repo $Repo *> $null
 if ($LASTEXITCODE -eq 0) {
     gh release upload $tag @files --repo $Repo --clobber
@@ -143,7 +169,7 @@ if ($LASTEXITCODE -eq 0) {
 }
 if ($LASTEXITCODE -ne 0) { Fail "Uploading the release failed ($LASTEXITCODE)" }
 $assets = (gh release view $tag --repo $Repo --json assets | ConvertFrom-Json).assets
-foreach ($e in $new.states) {
+foreach ($e in $fresh) {
     $a = $assets | Where-Object { $_.name -eq $e.file }
     if (-not $a -or $a.size -ne $e.size) { Fail "$($e.file) isn't on the release at the right size" }
 }
@@ -155,3 +181,14 @@ if ($LASTEXITCODE -ne 0) { Fail 'Committing manifest.json failed' }
 git -C $root push -q
 if ($LASTEXITCODE -ne 0) { Fail 'Pushing manifest.json failed' }
 Write-Host "Published $tag."
+
+# 5. Releases nothing in the manifest points to any more, once a week old (a phone that read the
+# last manifest may still be downloading from one for a while).
+$used = @($new.states | ForEach-Object { if ($_.filesUrl) { $_.filesUrl } else { $new.filesUrl } } | ForEach-Object { ($_.TrimEnd('/') -split '/')[-1] } | Sort-Object -Unique)
+$weekAgo = (Get-Date).ToUniversalTime().AddDays(-7)
+$releases = gh release list --repo $Repo --limit 200 --json tagName,createdAt | ConvertFrom-Json
+foreach ($r in $releases) {
+    if ($r.tagName -notlike 'osm-*' -or $used -contains $r.tagName -or [datetime]$r.createdAt -gt $weekAgo) { continue }
+    gh release delete $r.tagName --repo $Repo --yes --cleanup-tag
+    if ($LASTEXITCODE -eq 0) { Write-Host "Deleted $($r.tagName): nothing points to it." } else { Write-Host "::warning::Couldn't delete $($r.tagName)" }
+}
