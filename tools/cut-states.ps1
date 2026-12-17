@@ -69,7 +69,7 @@ CREATE TEMP MACRO name_key(n) AS regexp_replace(lower(strip_accents(coalesce(n, 
 CREATE TEMP MACRO renamed(a, b) AS name_key(a) <> name_key(b) AND name_key(a) <> '' AND name_key(b) <> ''
   AND NOT contains(name_key(a), name_key(b)) AND NOT contains(name_key(b), name_key(a))
   AND levenshtein(name_key(a), name_key(b)) > greatest(2, least(length(name_key(a)), length(name_key(b))) // 4);
-CREATE TEMP TABLE was AS SELECT id, name, added FROM prev.places UNION ALL SELECT id, name, added FROM prev.coming;
+CREATE TEMP TABLE was AS __WAS__;
 UPDATE cut SET added = CASE WHEN renamed(was.name, cut.name) AND cut.edited IS NOT NULL THEN greatest(cut.edited, cut.added)
     ELSE greatest(cut.added, was.added) END
   FROM was WHERE was.id = cut.id;
@@ -147,6 +147,13 @@ foreach ($state in $States) {
             $in = [IO.File]::OpenRead($prevGz); $unzip = New-Object IO.Compression.GZipStream($in, [IO.Compression.CompressionMode]::Decompress)
             $outStream = [IO.File]::Create($prevDb); $unzip.CopyTo($outStream); $outStream.Dispose(); $unzip.Dispose(); $in.Dispose()
             Remove-Item $prevGz
+            # Older files have no coming table, or no added dates.
+            $tables = @(& $Sqlite $prevDb "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('places', 'coming');")
+            $wasSql = (@($tables | Where-Object { $_ } | ForEach-Object {
+                        $cols = @(& $Sqlite $prevDb "SELECT name FROM pragma_table_info('$_');")
+                        "SELECT id, name, $(if ($cols -contains 'added') { 'added' } else { 'NULL::VARCHAR AS added' }) FROM prev.$_"
+                    }) -join ' UNION ALL ')
+            if (-not $wasSql) { Remove-Item $prevDb; $prevDb = '' }
         } else {
             Write-Host "::warning::Couldn't download $st's last file ($from): renamed places aren't dated this time"
         }
@@ -158,7 +165,7 @@ foreach ($state in $States) {
     $sql = (Get-Content (Join-Path $PSScriptRoot 'cut.sql') -Raw).
         Replace('__PBF__', ($pbfFile -replace '\\', '/')).Replace('__DB__', ($db -replace '\\', '/')).
         Replace('__STATE__', $st).Replace('__RELEASE__', $Release).Replace('__EDITS__', ($edits -replace '\\', '/')).
-        Replace('-- __PREVIOUS__', $(if ($prevDb) { $previousSql.Replace('__PREVDB__', ($prevDb -replace '\\', '/')) } else { '' }))
+        Replace('-- __PREVIOUS__', $(if ($prevDb) { $previousSql.Replace('__PREVDB__', ($prevDb -replace '\\', '/')).Replace('__WAS__', $wasSql) } else { '' }))
     $sql | & $DuckDb -no-agent
     if ($LASTEXITCODE -ne 0) { throw "duckdb failed for $st ($LASTEXITCODE)" }
     Write-Host ('    DuckDB cut in {0:N0} s' -f $clock.Elapsed.TotalSeconds)
