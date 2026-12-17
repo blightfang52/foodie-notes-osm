@@ -95,7 +95,7 @@ if ($Mode -in 'All', 'Cut') {
     if (Test-Path $Out) { Get-ChildItem $Out -Filter '*.sqlite*' | Remove-Item }
     if (Test-Path $Out) { Get-ChildItem $Out -Filter 'manifest-part-*.json' | Remove-Item }
     & (Join-Path $PSScriptRoot 'cut-states.ps1') -States $cut -Release $release -Out $Out -DuckDb $DuckDb `
-        -Sqlite $Sqlite -FilesUrl "https://github.com/$Repo/releases/download/$tag/"
+        -Sqlite $Sqlite -FilesUrl "https://github.com/$Repo/releases/download/$tag/" -Previous $manifestPath
     Move-Item -Force (Join-Path $Out 'manifest.json') (Join-Path $Out "manifest-part-$Part.json")
     if ($Mode -eq 'Cut') { Write-Host "Cut $($cut -join ', ') for $release."; return }
 }

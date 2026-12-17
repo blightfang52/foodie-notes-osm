@@ -27,7 +27,10 @@ param(
     [string] $Pbf = '',
     [string] $Osmium = 'osmium',
     # Leave the last-edit dates empty (no osmium needed): for trying a cut locally.
-    [switch] $NoEdits
+    [switch] $NoEdits,
+    # The last published manifest.json: each state's last file is downloaded to carry its "added"
+    # dates on, and to see which places were renamed since (a new place in an old spot).
+    [string] $Previous = ''
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Sqlite) {
@@ -52,6 +55,27 @@ $geofabrik = @{
     VA = 'virginia'; WA = 'washington'; WV = 'west-virginia'; WI = 'wisconsin'; WY = 'wyoming'
 }
 Write-Host "OpenStreetMap release $Release"
+# curl streams to disk (Windows PowerShell's Invoke-WebRequest holds a 1 GB file in memory first;
+# there "curl" is its alias, so the real one is curl.exe).
+$curl = if ($env:OS -eq 'Windows_NT') { 'curl.exe' } else { 'curl' }
+$prev = if ($Previous -and (Test-Path $Previous)) { Get-Content $Previous -Raw -Encoding UTF8 | ConvertFrom-Json }
+
+# A place whose name changed to another one since the last file is a new place in an old spot: it
+# was added on its last edit. Respellings ("Joe's" to "Joes Pizza") aren't. Every other place keeps
+# the later of its two "added" dates, so a renamed one stays new in the next month's file.
+$previousSql = @'
+ATTACH '__PREVDB__' AS prev (TYPE SQLITE, READ_ONLY);
+CREATE TEMP MACRO name_key(n) AS regexp_replace(lower(strip_accents(coalesce(n, ''))), '[^a-z0-9]', '', 'g');
+CREATE TEMP MACRO renamed(a, b) AS name_key(a) <> name_key(b) AND name_key(a) <> '' AND name_key(b) <> ''
+  AND NOT contains(name_key(a), name_key(b)) AND NOT contains(name_key(b), name_key(a))
+  AND levenshtein(name_key(a), name_key(b)) > greatest(2, least(length(name_key(a)), length(name_key(b))) // 4);
+CREATE TEMP TABLE was AS SELECT id, name, added FROM prev.places UNION ALL SELECT id, name, added FROM prev.coming;
+UPDATE cut SET added = CASE WHEN renamed(was.name, cut.name) AND cut.edited IS NOT NULL THEN greatest(cut.edited, cut.added)
+    ELSE greatest(cut.added, was.added) END
+  FROM was WHERE was.id = cut.id;
+SELECT printf('    renamed since the last file: %d', count(*)) FROM cut JOIN was ON was.id = cut.id WHERE renamed(was.name, cut.name);
+DETACH prev;
+'@
 
 $entries = @()
 foreach ($state in $States) {
@@ -63,9 +87,6 @@ foreach ($state in $States) {
         $pbfFile = Join-Path $Out "$st.osm.pbf"
         $url = "https://download.geofabrik.de/north-america/us/$($geofabrik[$st])-latest.osm.pbf"
         Write-Host "Downloading $url"
-        # curl streams to disk (Windows PowerShell's Invoke-WebRequest holds a 1 GB file in memory first;
-        # there "curl" is its alias, so the real one is curl.exe).
-        $curl = if ($env:OS -eq 'Windows_NT') { 'curl.exe' } else { 'curl' }
         # Geofabrik sometimes drops or refuses a connection: try again a few times before giving up.
         $clock = [Diagnostics.Stopwatch]::StartNew()
         & $curl -fsSL --retry 10 --retry-delay 60 --retry-all-errors --connect-timeout 30 -o $pbfFile $url
@@ -114,18 +135,36 @@ foreach ($state in $States) {
         if ($lines.Count -lt 2) { throw "No edit dates read for $st" }
         Write-Host ('    edit dates in {0:N0} s' -f $datesClock.Elapsed.TotalSeconds)
     }
+    # This state's last published file, for its "added" dates and its places' old names.
+    $prevDb = ''
+    $was = if ($prev) { @($prev.states | Where-Object { $_.state -eq $st })[0] }
+    if ($was) {
+        $from = ($(if ($was.filesUrl) { $was.filesUrl } else { $prev.filesUrl })) + $was.file
+        $prevGz = Join-Path $Out "$st.prev.sqlite.gz"
+        & $curl -fsSL --retry 5 --retry-delay 30 --retry-all-errors --connect-timeout 30 -o $prevGz $from
+        if ($LASTEXITCODE -eq 0) {
+            $prevDb = Join-Path $Out "$st.prev.sqlite"
+            $in = [IO.File]::OpenRead($prevGz); $unzip = New-Object IO.Compression.GZipStream($in, [IO.Compression.CompressionMode]::Decompress)
+            $outStream = [IO.File]::Create($prevDb); $unzip.CopyTo($outStream); $outStream.Dispose(); $unzip.Dispose(); $in.Dispose()
+            Remove-Item $prevGz
+        } else {
+            Write-Host "::warning::Couldn't download $st's last file ($from): renamed places aren't dated this time"
+        }
+    }
     $clock = [Diagnostics.Stopwatch]::StartNew()
     [IO.File]::WriteAllLines($edits, $lines, $utf8)
     $db = Join-Path $Out "$st.sqlite"
     if (Test-Path $db) { Remove-Item $db }
     $sql = (Get-Content (Join-Path $PSScriptRoot 'cut.sql') -Raw).
         Replace('__PBF__', ($pbfFile -replace '\\', '/')).Replace('__DB__', ($db -replace '\\', '/')).
-        Replace('__STATE__', $st).Replace('__RELEASE__', $Release).Replace('__EDITS__', ($edits -replace '\\', '/'))
+        Replace('__STATE__', $st).Replace('__RELEASE__', $Release).Replace('__EDITS__', ($edits -replace '\\', '/')).
+        Replace('-- __PREVIOUS__', $(if ($prevDb) { $previousSql.Replace('__PREVDB__', ($prevDb -replace '\\', '/')) } else { '' }))
     $sql | & $DuckDb -no-agent
     if ($LASTEXITCODE -ne 0) { throw "duckdb failed for $st ($LASTEXITCODE)" }
     Write-Host ('    DuckDB cut in {0:N0} s' -f $clock.Elapsed.TotalSeconds)
     if ($downloaded) { Remove-Item $pbfFile }
     Remove-Item $edits
+    if ($prevDb) { Remove-Item $prevDb }
     # Index on latitude: a lookup takes a box around Overture's places, then checks longitude and names.
     & $Sqlite $db "CREATE INDEX places_lat ON places(lat); CREATE INDEX coming_lat ON coming(lat); ANALYZE; VACUUM;"
     if ($LASTEXITCODE -ne 0) { throw "sqlite3 failed for $st" }

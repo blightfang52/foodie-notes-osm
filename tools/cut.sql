@@ -67,6 +67,8 @@ CREATE TEMP TABLE cut AS
     GROUP BY w.id
   ) p LEFT JOIN edits e ON e.id = p.id;
 
+-- __PREVIOUS__
+
 -- places: open ones (what app versions before format 4 read). coming: those not open yet, apart so
 -- older versions don't show them as open, with the same columns and soon.
 ATTACH '__DB__' AS s (TYPE SQLITE);
