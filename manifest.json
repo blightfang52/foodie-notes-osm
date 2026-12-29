@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "release": "2026-12-29",
-  "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-29/",
+  "release": "2026-12-29-r2",
+  "filesUrl": "https://github.com/blightfang52/foodie-notes-osm/releases/download/osm-2026-12-29-r2/",
   "states": [
     {
       "state": "AK",
@@ -71,9 +71,9 @@
       "state": "CA",
       "file": "CA.sqlite.gz",
       "places": 64170,
-      "size": 3944327,
-      "unpacked": 8806400,
-      "sha256": "13759ba50f7813815ce779d8d302f92677a4a6b4ca71405c5730ddd6881e5908",
+      "size": 3945437,
+      "unpacked": 8814592,
+      "sha256": "261f242272a70cc15c42e90448a9d058ce282eeb502724891c075dba2d4b5937",
       "box": [
         32.5,
         -124.237,
